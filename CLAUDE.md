@@ -10,13 +10,13 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 - **Framework**: Next.js 16 (App Router), fully static (every route prerenders). Chosen over Vite because it is a
   public marketing site: pre-rendered HTML for SEO and link previews, and room for more pages (blog, docs).
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS v4 is installed, but the page is styled by the hand-written CSS in `src/app/globals.css`,
-  the motion edition described under Look & feel. Tokens are exposed to Tailwind via `@theme`.
-- **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (terminals, labels) via `next/font/google`
-  (`--font-display`, `--font-geist`, `--font-geist-mono`).
-- **Key libraries**: GSAP 3 with ScrollTrigger (all page motion) and Lenis (smooth scroll), both only in
-  `src/components/Motion.tsx`; three.js with @react-three/fiber and drei for the 3D hero, only in
-  `src/components/AgentWorld.tsx` (loaded in the browser after the page, via `Hero3D.tsx`).
+- **Styling**: Tailwind CSS v4 is installed, but the page is styled by the hand-written CSS in `src/app/globals.css`.
+  Tokens are exposed to Tailwind via `@theme`.
+- **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (HUD readouts, terminals, labels) via
+  `next/font/google` (`--font-display`, `--font-geist`, `--font-geist-mono`).
+- **Key libraries**: GSAP 3 with ScrollTrigger and ScrambleText plus Lenis (smooth scroll), only in
+  `src/components/Motion.tsx`; three.js with @react-three/fiber, drei and @react-three/postprocessing, only in
+  `src/components/World.tsx` (loaded in the browser after the page, via `Stage.tsx`).
 
 ## Commands
 
@@ -26,46 +26,59 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 
 ## UI Requirements
 
-One page, four sections, top to bottom. Basivo Orch is NOT on this site: no Orch section, tab, pipeline art,
-run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any back.
+One page. Basivo Orch is NOT on this site: no Orch section, tab, pipeline art, run receipt, $0.09 proof, outputs
+gallery or Orch demo media. Do not add any back.
 
-- **Hero** (3D, since 2026-12-10, branch motion-3d): a loader counts to 100, then a 3D world (`AgentWorld.tsx`):
-  the glossy agent (the logo mark in 3D) with the plugins orbiting it as glass blocks; it leans toward the pointer.
-  Over it: "Give Claude Code new skills." (words drop in, letters tumble), the plugin count, CTAs. The hero is tall
-  and sticky; scrolling stops the orbit, flies the agent to the qa block and plugs it in. GSAP and the 3D scene share
-  state through `src/world.ts`. Then an install band with the terminal.
-- **Plugins**: "Watch each plugin work": one pinned scene per plugin, scrubbed by the scroll on wide screens and
-  played once on narrow ones. Left: name, hook, prompt chip, three captions; right: a flat drawing in which the agent
-  plugs into a window and does the job in three beats, smiling at the end. A rail on the left lists the plugins and
-  fills as you scroll. Captions and prompts live in `src/demos.ts`, the drawings in `src/components/Scenes.tsx`, both
-  written from each plugin's README; a plugin without a scene shows as a plain row. Then the tools as pills. The install command lives only in the hero terminal. Both lists are
-  read from GitHub in `src/catalog.ts`, never typed in: plugins from `basivo-plugins/.claude-plugin/marketplace.json`,
-  tools from public repos tagged with the topic `basivo-tool`. Refreshed hourly. To list a tool, add the topic to its
-  repo; a private repo is never listed.
+- **Journey** (the world edition, since 2026-12-10): the top of the page is one 3D world you scroll through, in the
+  manner of igloo.inc. A loader counts to 100 and waits for the world's first frame. Then:
+  - intro: sparks gather into the agent (the logo mark in 3D); the plugins orbit it as blocks of ice, each with its
+    icon frozen inside. Over it: "Give Claude Code new skills.", the plugin count, CTAs.
+  - one stop per plugin: the block sits on a pedestal in a snow valley; the agent flies in through a ring of light,
+    plugs its prongs into the ice, and the block wakes in three beats (icon turns, a pulse runs out, the icon lights
+    up rust and throws sparks; the agent smiles). The words are a small mono readout: index, name (scrambles in),
+    hook, prompt, three captions (the current beat's is lit), GitHub link. A rail at the bottom lists the stops.
+  - outro: the agent alone, "Install one plugin and try it.", CTA to the marketplace.
+  - The scroll always comes to rest on a stop, never mid-flight: when it ends between two stops it glides on to the
+    one ahead (or back). Works with wheel and touch. `#plugins` and `#demo-<name>` links land on a stop's rest.
+- **After the journey**: the install terminal (`#install`), every plugin as a row ("All N plugins"), the tools as
+  pills (`#tools`), About, footer.
 - **About**: name, title, short bio, stack line, profile links (Portfolio, LinkedIn, GitHub, Medium, Hugging Face).
   No email unless asked.
-- **Closing**: "Install one plugin and try it." CTA to the plugin marketplace, then the footer.
 
-Look & feel (since 2026-12-10, the motion edition): warm paper `#f3efe6`, ink `#1d1b18`, rust `#9a3b1e` as the
-only accent (`#d0693f` in dark), matching the new logo: heavy Bricolage Grotesque headlines, soft rounded panels
-(`--radius` 20px), pill buttons and chips, dark rounded terminals. Green (`--ok`) is used only for pass states inside
-the scenes. Motion is GSAP, all in `Motion.tsx`: the server renders every section finished and Motion adds the
-movement. Scenes are timelines built from `data-in` / `data-out` marks (beat 1 to 3) on the drawing's parts; wide
-screens pin them with CSS sticky (`.scene` is 240vh) and ScrollTrigger scrubs them. A pre-paint script in `layout.tsx`
-sets `html.js-motion` only when motion is allowed, so the hero's parts start hidden. Under `prefers-reduced-motion`
-or without JS nothing moves and every scene shows its finished state.
+How it is built:
 
-The theme starts from the device setting (prefers-color-scheme), set before paint by the script in `layout.tsx`, which
-always writes `data-theme` on `<html>`. A sun/moon switch in the top bar (`src/components/ThemeToggle.tsx`) flips it;
-dark is only token overrides under `:root[data-theme="dark"]` in `globals.css`; the switch animates as a circle from the
-button (View Transitions), and the choice is kept in localStorage (`basivo-theme`). New colours go through the tokens
-so both themes get them.
+- `src/world.ts`: the shared state. `world.t` is the journey's position in stops (0 intro, 1..n stations, n+1
+  outro; the fraction is the progress through that stop), with the beat timings and the scroll weights. Motion
+  writes it from the scroll; the render loop smooths it into `world.s` and positions everything from that. No React
+  state while it animates.
+- `src/components/Journey.tsx` (server): loader, top bar, the panels. `Stage.tsx` lazy-loads `World.tsx` only when
+  motion is allowed. `World.tsx`: camera path (the lens is shifted so the action sits beside or above the words;
+  the camera distance follows the screen's shape, so phones frame themselves), agent, ice blocks
+  (MeshTransmissionMaterial), terrain, sky, snow, post effects. `Motion.tsx`: loader, the one ScrollTrigger, the
+  rests, the HUD, link jumps.
+- Under `prefers-reduced-motion` or without JS there is no canvas: the panels stack as a plain page.
 
+Growing the site (it must stay proper as the lists grow):
+
+- Plugins and tools are never typed in: plugins come from `basivo-plugins/.claude-plugin/marketplace.json`, tools
+  from public repos tagged with the topic `basivo-tool` (`src/catalog.ts`, refreshed hourly; a private repo is
+  never listed). A new plugin appears in "All N plugins" with no edit here.
+- To give a plugin a stop in the journey, add its entry to `src/demos.ts` (hook, prompt, three captions, written
+  from its README) and, for its own icon, a Phosphor fill icon's path data to `src/emblems.ts` under its short name
+  (without one it gets the plug icon). Nothing else: positions, terrain length, scroll length, rail and rests all
+  follow from the count.
+- The journey shows at most `MAX_STOPS` (12, in `Journey.tsx`) plugins, in marketplace order, so the page keeps a
+  sane length; the rest are still in the full list.
+
+Look & feel: a snow valley at blue hour, in fog (`--paper` `#161b21`, fog `#5d6b7a`), cool white type, and the
+rust of the logo (`--accent` `#f0703a`) as the only warm colour: the agent, lit icons, small accents. One theme,
+dark; no theme switch. Buttons are pills, the terminal a rounded plate (`--radius` 20px). The words over the world
+stay small and in mono; only the intro and outro headlines are large.
 
 ## Reference UI — LAW
 
-Since 2026-12-10 the site no longer mirrors portfolio.basivo.in: the reference is the logo kit in
-`design-refs/logo/final/` and the current `globals.css`. `design-refs/` otherwise holds older designs, history only. Design tokens live in `:root` and `@theme` in `src/app/globals.css`; style through those, not
+Since 2026-12-10 the site no longer mirrors portfolio.basivo.in: the reference is igloo.inc for the feel (one foggy
+world, real materials, small type), the logo kit in `design-refs/logo/final/` and the current `globals.css`. `design-refs/` otherwise holds older designs, history only. Design tokens live in `:root` and `@theme` in `src/app/globals.css`; style through those, not
 ad-hoc values. Anything the reference does not show must follow its visual language and be flagged as an
 extrapolation.
 
@@ -76,7 +89,7 @@ plugin that is also an agent at work), next to the wordmark "basivo" in Damion (
 full kit (light/dark lockups, flat and small-size cuts, one-colour, animated mark, icons, `USAGE.md`) is in
 `design-refs/logo/final/`; the earlier b mark is archived in `design-refs/logo/old-b-mark/`.
 On the site the lockup is inline SVG in `src/components/Brand.tsx` (prongs and wordmark use `currentColor`, the
-body a gradient from `--accent`, so it follows the theme); favicon and apple icon are `src/app/favicon.ico`,
+body a gradient from `--accent`); favicon and apple icon are `src/app/favicon.ico`,
 `icon.svg` (switches colours with `prefers-color-scheme`), `apple-icon.png`.
 
 ## Build Gate
@@ -85,14 +98,16 @@ Every change is complete only when:
 
 1. `npm run build` passes with zero errors
 2. `npm run lint` passes
-3. The page was loaded and checked in a browser at 1440px and 390px (no horizontal scroll)
+3. The page was loaded and checked in a browser at 1440px and 390px (no horizontal scroll). Most visitors come on a
+   phone first: check the journey there with touch swipes (each swipe must land on the next stop).
 
 ## Performance Budget
 
-- Client JS only in `ThemeToggle.tsx`, `Motion.tsx` (renders nothing) and the 3D hero (`Hero3D.tsx`,
-  `AgentWorld.tsx`). GSAP + ScrollTrigger + Lenis (about 45 KB gzipped) and the 3D chunk (about 300 KB gzipped,
-  lazy) are the only animation stack; do not add another. Animate transforms and
-  opacity only.
+- Client JS only in `Motion.tsx` (renders nothing), `Stage.tsx` and the lazy 3D chunk (`World.tsx`). GSAP +
+  ScrollTrigger + Lenis and three + fiber + drei + postprocessing are the only animation stack; do not add another.
+- The canvas stops drawing once the journey has scrolled away. Small or touch screens get fewer particles and a
+  lower pixel ratio; a device that cannot keep up drops to pixel ratio 1 without smoothing (PerformanceMonitor).
+- In the render loop, change only refs and module-scope objects (the lint forbids changing hook values there).
 - No dependency added without checking its size first.
 
 ## Conventions

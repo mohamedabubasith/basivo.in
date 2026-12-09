@@ -1,31 +1,29 @@
 import { getPlugins, getTools } from "@/catalog";
 import { links } from "@/content";
-import { demos } from "@/demos";
-import Scenes from "./Scenes";
+import Terminal from "./Terminal";
 
+// After the journey: how to install, every plugin in the marketplace (the journey features
+// only some of them), and the tools. All three grow on their own from GitHub (catalog.ts).
 export default async function Plugins() {
   const [plugins, tools] = await Promise.all([getPlugins(), getTools()]);
-  const rest = plugins.filter((p) => !demos[p.name]);
   return (
-    <section className="wrap block" id="plugins">
+    <section className="wrap block install" id="install">
       <h2 className="section-title">
-        Watch each plugin work <a href={links.marketplace}>Marketplace</a>
+        Install from your terminal <a href={links.marketplace}>Marketplace</a>
       </h2>
-      <p className="intro">Add the marketplace once, then install the ones you need. Scroll, and each plugin does its job.</p>
-      <Scenes plugins={plugins} />
-      {rest.length > 0 && (
-        <ul className="rows">
-          {rest.map((p) => (
-            <li key={p.name}>
-              <a className="row" href={p.href}>
-                <h3>{p.name}</h3>
-                <span className="go">GitHub →</span>
-                {p.text && <p>{p.text}</p>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Terminal />
+      <h2 className="section-title sub">All {plugins.length} plugins</h2>
+      <ul className="rows">
+        {plugins.map((p) => (
+          <li key={p.name}>
+            <a className="row" href={p.href}>
+              <h3>{p.name}</h3>
+              <span className="go">GitHub →</span>
+              {p.text && <p>{p.text}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
       {tools.length > 0 && (
         <div id="tools">
           <h2 className="section-title sub">Developer tools</h2>

@@ -1,8 +1,7 @@
-// The plugin scenes, written from each plugin's README (2026-12-10). Keyed by plugin name;
-// a marketplace plugin without an entry here is listed as a plain row. Each scene has three
-// beats; `beats` are the captions shown with them, and the drawing for each plugin is in
-// src/components/Scenes.tsx. Names and numbers in the drawings are sample data in the shape
-// the plugin really prints.
+// The journey's words, written from each plugin's README (2026-12-10). Keyed by plugin name. A
+// marketplace plugin with an entry here gets a stop in the journey (Journey.tsx); one without is
+// still listed under "All plugins". `beats` are the captions of the stop's three beats. The icon
+// frozen in the plugin's ice block is in src/emblems.ts, under the plugin's short name.
 export type Demo = {
   hook: string;
   prompt: string;
