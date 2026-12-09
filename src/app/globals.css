@@ -76,10 +76,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* logo: the b mark and the basivo wordmark, the i dotted with the accent square */
 .brand { display: flex; align-items: center; gap: 8px; min-height: 44px; text-transform: none; letter-spacing: 0; font: 400 22px/1 var(--serif); }
-.brand svg { width: 26px; height: 26px; flex: none; }
-.wm { letter-spacing: -.02em; white-space: nowrap; }
-.wm .i { position: relative; display: inline-block; }
-.wm .dot { position: absolute; left: 50%; top: .12em; width: .16em; height: .16em; transform: translateX(-50%); background: var(--accent); }
+.brand svg { height: 34px; width: auto; flex: none; }
 
 /* theme switch */
 .theme {
