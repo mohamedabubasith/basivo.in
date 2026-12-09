@@ -1,6 +1,7 @@
 // The Basivo agent: the logo mark as a character. Prongs use currentColor, the body the
-// accent gradient, the eyes the page colour, so it follows the theme. Parts carry classes
-// (.prongs, .eye) so CSS can plug it in and make it blink. Decorative: aria-hidden.
+// accent gradient, the eyes the page colour, so it follows the theme. Parts carry classes so
+// Motion.tsx can animate them: .face (eyes follow the cursor), .eye (blink), .joy (the smile
+// a scene shows when it ends well; hidden by default). Decorative: aria-hidden.
 export default function Mascot({ className = "" }: { className?: string }) {
   return (
     <svg className={`mascot ${className}`} viewBox="8 30 236 196" aria-hidden="true">
@@ -15,9 +16,15 @@ export default function Mascot({ className = "" }: { className?: string }) {
         <rect x="16" y="138" width="62" height="20" rx="10" />
       </g>
       <circle className="body" cx="150" cy="128" r="88" fill="url(#mascot-g)" />
-      <g className="eyes" fill="var(--paper)">
-        <rect className="eye" x="150" y="86" width="28" height="46" rx="14" />
-        <rect className="eye" x="194" y="86" width="28" height="46" rx="14" />
+      <g className="face">
+        <g className="eyes" fill="var(--paper)">
+          <rect className="eye" x="150" y="86" width="28" height="46" rx="14" />
+          <rect className="eye" x="194" y="86" width="28" height="46" rx="14" />
+        </g>
+        <g className="joy" fill="none" stroke="var(--paper)" strokeWidth="13" strokeLinecap="round">
+          <path d="M152 116 q12 -22 24 0" />
+          <path d="M196 116 q12 -22 24 0" />
+        </g>
       </g>
     </svg>
   );

@@ -14,7 +14,8 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
   the motion edition described under Look & feel. Tokens are exposed to Tailwind via `@theme`.
 - **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (terminals, labels) via `next/font/google`
   (`--font-display`, `--font-geist`, `--font-geist-mono`).
-- **Key libraries**: none beyond the scaffold.
+- **Key libraries**: GSAP 3 with ScrollTrigger (all page motion) and Lenis (smooth scroll), both only in
+  `src/components/Motion.tsx`.
 
 ## Commands
 
@@ -27,12 +28,15 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 One page, four sections, top to bottom. Basivo Orch is NOT on this site: no Orch section, tab, pipeline art,
 run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any back.
 
-- **Hero**: "Give Claude Code new skills.", the plugin count, CTAs to the demos and GitHub. Right: the install
-  terminal with the agent mascot (`Mascot.tsx`) racing in and plugging into its right edge.
-- **Plugins**: "Watch each plugin work": one demo chapter per plugin (name, hook, a terminal replay of the prompt,
-  steps and result that plays when scrolled into view, Replay button), with a sticky index on the left. Demo scripts
-  live in `src/demos.ts`, written from each plugin's README; a plugin without a script shows as a plain row. Then the
-  tools as pills. The install command lives only in the hero terminal. Both lists are
+- **Hero**: "Give Claude Code new skills." as a huge headline across the page (words drop in, the letters of
+  "new skills." tumble into place), the plugin count, CTAs to the scenes and GitHub. Below right: the install
+  terminal; the agent mascot (`Mascot.tsx`) flies in and plugs into its right edge, then the lines type. Its eyes
+  follow the cursor; the main button leans toward it.
+- **Plugins**: "Watch each plugin work": one pinned scene per plugin, scrubbed by the scroll on wide screens and
+  played once on narrow ones. Left: name, hook, prompt chip, three captions; right: a flat drawing in which the agent
+  plugs into a window and does the job in three beats, smiling at the end. A rail on the left lists the plugins and
+  fills as you scroll. Captions and prompts live in `src/demos.ts`, the drawings in `src/components/Scenes.tsx`, both
+  written from each plugin's README; a plugin without a scene shows as a plain row. Then the tools as pills. The install command lives only in the hero terminal. Both lists are
   read from GitHub in `src/catalog.ts`, never typed in: plugins from `basivo-plugins/.claude-plugin/marketplace.json`,
   tools from public repos tagged with the topic `basivo-tool`. Refreshed hourly. To list a tool, add the topic to its
   repo; a private repo is never listed.
@@ -41,11 +45,13 @@ run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any bac
 - **Closing**: "Install one plugin and try it." CTA to the plugin marketplace, then the footer.
 
 Look & feel (since 2026-12-10, the motion edition): warm paper `#f3efe6`, ink `#1d1b18`, rust `#9a3b1e` as the
-only accent (`#d0693f` in dark), matching the new logo: bold Bricolage Grotesque headlines, soft rounded panels
-(`--radius` 20px), pill buttons and chips, dark rounded terminals. Motion is motivated and CSS-first: the hero
-mascot plugs in, the install lines type, each demo plays on scroll (`DemoPlayer.tsx` sets `data-play` via
-IntersectionObserver), scroll-driven entrances use `animation-timeline: view()`. Everything stops under
-`prefers-reduced-motion`; without JS the demos show finished (`@media (scripting: enabled)`).
+only accent (`#d0693f` in dark), matching the new logo: heavy Bricolage Grotesque headlines, soft rounded panels
+(`--radius` 20px), pill buttons and chips, dark rounded terminals. Green (`--ok`) is used only for pass states inside
+the scenes. Motion is GSAP, all in `Motion.tsx`: the server renders every section finished and Motion adds the
+movement. Scenes are timelines built from `data-in` / `data-out` marks (beat 1 to 3) on the drawing's parts; wide
+screens pin them with CSS sticky (`.scene` is 240vh) and ScrollTrigger scrubs them. A pre-paint script in `layout.tsx`
+sets `html.js-motion` only when motion is allowed, so the hero's parts start hidden. Under `prefers-reduced-motion`
+or without JS nothing moves and every scene shows its finished state.
 
 The theme starts from the device setting (prefers-color-scheme), set before paint by the script in `layout.tsx`, which
 always writes `data-theme` on `<html>`. A sun/moon switch in the top bar (`src/components/ThemeToggle.tsx`) flips it;
@@ -81,8 +87,9 @@ Every change is complete only when:
 
 ## Performance Budget
 
-- Client JS only in `src/components/ThemeToggle.tsx` and `src/components/DemoPlayer.tsx` (renders nothing, observers
-  only). No animation library: motion is CSS. Keep it that way unless a feature needs more.
+- Client JS only in `src/components/ThemeToggle.tsx` and `src/components/Motion.tsx` (renders nothing). GSAP +
+  ScrollTrigger + Lenis is the only animation stack (about 45 KB gzipped); do not add another. Animate transforms and
+  opacity only.
 - No dependency added without checking its size first.
 
 ## Conventions

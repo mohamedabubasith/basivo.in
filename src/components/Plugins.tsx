@@ -1,7 +1,7 @@
 import { getPlugins, getTools } from "@/catalog";
 import { links } from "@/content";
 import { demos } from "@/demos";
-import Demos from "./Demos";
+import Scenes from "./Scenes";
 
 export default async function Plugins() {
   const [plugins, tools] = await Promise.all([getPlugins(), getTools()]);
@@ -11,8 +11,8 @@ export default async function Plugins() {
       <h2 className="section-title">
         Watch each plugin work <a href={links.marketplace}>Marketplace</a>
       </h2>
-      <p className="intro">Add the marketplace once, then install the ones you need. Every demo below is what the plugin really does.</p>
-      <Demos plugins={plugins} />
+      <p className="intro">Add the marketplace once, then install the ones you need. Scroll, and each plugin does its job.</p>
+      <Scenes plugins={plugins} />
       {rest.length > 0 && (
         <ul className="rows">
           {rest.map((p) => (

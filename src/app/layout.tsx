@@ -32,11 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        {/* the theme, set before the first paint so it never flashes: the saved choice, else the device setting */}
+        {/* before the first paint: the theme (saved choice, else the device setting), and js-motion when the
+            visitor allows motion, so the hero's animated parts start hidden instead of flashing */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('basivo-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}",
+              "try{var t=localStorage.getItem('basivo-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}if(matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('js-motion')",
           }}
         />
       </head>
