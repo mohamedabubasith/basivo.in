@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, MeshTransmissionMaterial, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor, RoundedBox } from "@react-three/drei";
 import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -148,6 +148,8 @@ const MAT = {
   // the logo's rust, with a little light of its own so it never goes dull in the blue fog
   body: new THREE.MeshPhysicalMaterial({ color: "#f0703a", roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, emissive: "#d94f1c", emissiveIntensity: 0.32 }),
   eye: new THREE.MeshStandardMaterial({ color: "#f7f2e8", emissive: "#f7f2e8", emissiveIntensity: 0.5, roughness: 0.4 }),
+  // one material for every block: three's own refraction (one sample), not a multi-sample shader
+  ice: new THREE.MeshPhysicalMaterial({ color: "#f0f8ff", transmission: 1, thickness: 1.2, roughness: 0.08, ior: 1.31, dispersion: 0.5, attenuationColor: "#b9dcff", attenuationDistance: 3.6, clearcoat: 1, envMapIntensity: 2, flatShading: true }),
   prong: new THREE.MeshStandardMaterial({ color: "#e9edf2", roughness: 0.3, metalness: 0.4 }),
   snow: new THREE.MeshStandardMaterial({ color: "#b3c2d2", roughness: 0.95, envMapIntensity: 0.2 }),
   stone: new THREE.MeshStandardMaterial({ color: "#232a32", roughness: 0.55, metalness: 0.35 }),
@@ -400,26 +402,7 @@ function Rig({ names, lite, low }: { names: string[]; lite: boolean; low: boolea
 
       {names.map((name, i) => (
         <group key={name} ref={(el) => void (mods.current[i] = el!)}>
-          <mesh geometry={ice()}>
-            <MeshTransmissionMaterial
-              transmissionSampler
-              samples={lite ? 4 : 8}
-              thickness={1.2}
-              roughness={0.07}
-              ior={1.31}
-              chromaticAberration={0.3}
-              distortion={0.3}
-              distortionScale={0.5}
-              temporalDistortion={0}
-              anisotropicBlur={0.4}
-              color="#f0f8ff"
-              attenuationColor="#b9dcff"
-              attenuationDistance={3.6}
-              clearcoat={1}
-              envMapIntensity={2}
-              flatShading
-            />
-          </mesh>
+          <mesh geometry={ice()} material={MAT.ice} />
           <mesh ref={(el) => void (embs.current[i] = el!)} geometry={emblem(name)} material={lit(i).emb} />
         </group>
       ))}
@@ -455,7 +438,7 @@ function Rig({ names, lite, low }: { names: string[]; lite: boolean; low: boolea
 
       <points geometry={snow.g} material={snow.m} frustumCulled={false} />
 
-      <EffectComposer multisampling={low ? 0 : 4}>
+      <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={0.75} luminanceThreshold={1} luminanceSmoothing={0.15} />
         <Noise opacity={low ? 0 : 0.045} />
         <Vignette offset={0.2} darkness={0.78} />
@@ -488,9 +471,10 @@ export default function World({ names, lite }: { names: string[]; lite: boolean 
       className="world"
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       frameloop={on ? "always" : "never"}
-      dpr={low ? 1 : [1, lite ? 1.5 : 1.75]}
+      dpr={low ? 1 : [1, 1.5]}
       camera={{ position: [0, 0, 9], fov: 35, near: 0.1, far: 140 }}
-      gl={{ antialias: false }}
+      gl={{ antialias: false, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => void (gl.transmissionResolutionScale = 0.5)} // what the ice refracts is drawn at half size
       aria-hidden="true"
     >
       <PerformanceMonitor onDecline={() => setLow(true)} />
