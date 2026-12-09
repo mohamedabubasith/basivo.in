@@ -4,12 +4,14 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { world } from "@/world";
 
 // All page motion, in one leaf that renders nothing. The server renders every section in
 // its finished state; this adds the motion on top, only when the visitor allows motion
 // (the pre-paint script in layout.tsx sets html.js-motion for the same condition, so the
 // hero's parts start hidden instead of flashing).
-//   hero:   words drop, letters tumble in, the agent flies to the terminal and plugs in
+//   hero:   a loader counts to 100, the 3D agent assembles (world.intro), the words drop and
+//           the letters tumble in; the scroll then plugs the agent into the qa block (world.p)
 //   scenes: each plugin scene is a 3-beat timeline built from data-in / data-out marks;
 //           on wide screens the scroll scrubs it while the scene stays pinned (CSS sticky),
 //           on narrow screens it plays once when the scene comes into view
@@ -52,10 +54,16 @@ function sceneTimeline(scene: HTMLElement) {
 }
 
 function hero() {
-  const parts = ".hero .w, .hero .ch, .hero-copy > *, .hero .term, .hero-mascot, .hero .term .ln";
-  gsap.set(parts, { visibility: "visible" });
-  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-  tl.from(".hero .w", { yPercent: 90, opacity: 0, duration: 0.7, stagger: 0.08 })
+  gsap.set(".hero .w, .hero .ch, .hero-copy > *", { visibility: "visible" });
+  const count = document.querySelector<HTMLElement>(".loader .count");
+  const n = { v: 0 };
+  gsap
+    .timeline({ defaults: { ease: "power3.out" } })
+    .to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => void (count && (count.textContent = String(Math.round(n.v)))) })
+    .to(".loader", { yPercent: -100, duration: 0.8, ease: "power4.inOut" })
+    .set(".loader", { display: "none" })
+    .to(world, { intro: 1, duration: 1.8, ease: "none" }, "-=0.45")
+    .from(".hero .w", { yPercent: 90, opacity: 0, duration: 0.7, stagger: 0.08 }, "<")
     .from(
       ".hero .ch",
       {
@@ -66,21 +74,25 @@ function hero() {
         ease: "back.out(1.7)",
         stagger: 0.045,
       },
-      0.25,
+      "<0.25",
     )
-    .from(".hero-copy > *", { y: 26, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.75)
-    .from(".hero .term", { x: 70, opacity: 0, duration: 0.7 }, 0.7)
-    .fromTo(".hero .socket", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.3 }, 1.0)
-    .from(".hero-mascot", { x: "45vw", y: -260, rotation: -45, opacity: 0, duration: 1.0, ease: "power2.inOut" }, 0.55)
-    .to(".hero-mascot", { x: -10, duration: 0.07, yoyo: true, repeat: 1, ease: "power1.out" }, 1.55) // clunk
-    .to(".hero .socket", { autoAlpha: 0, duration: 0.2 }, 1.55)
-    .fromTo(
-      ".hero .term",
-      { boxShadow: "0 0 0 0px rgba(232,116,63,.65)" },
-      { boxShadow: "0 0 0 18px rgba(232,116,63,0)", duration: 0.9, ease: "power2.out", clearProps: "boxShadow" },
-      1.55,
-    )
-    .from(".hero .term .ln", { opacity: 0, x: -10, duration: 0.25, stagger: 0.22 }, 1.7);
+    .from(".hero-copy > *", { y: 26, opacity: 0, duration: 0.6, stagger: 0.08 }, "<0.5");
+
+  // the scroll flies the agent to the qa block and plugs it in (AgentWorld reads world.p)
+  gsap
+    .timeline({ scrollTrigger: { trigger: ".hero", start: "top 60px", end: "bottom bottom", scrub: 0.8 } })
+    .to(world, { p: 1, ease: "none", duration: 1 }, 0)
+    .to(".hero-text", { y: -140, autoAlpha: 0, ease: "power2.in", duration: 0.25 }, 0.02)
+    .fromTo(".plugged", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.12 }, 0.66);
+
+  // the install lines type as the terminal comes into view
+  gsap.from(".install .term .ln", {
+    opacity: 0,
+    x: -10,
+    duration: 0.25,
+    stagger: 0.18,
+    scrollTrigger: { trigger: ".install .term", start: "top 80%" },
+  });
 }
 
 function scenes(wide: boolean) {
@@ -166,27 +178,30 @@ function alive() {
 export default function Motion() {
   useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add(
-      { motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)" },
-      (ctx) => {
-        const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
-        if (!motion) return;
-        const lenis = new Lenis({ anchors: { offset: -60 } });
-        lenis.on("scroll", ScrollTrigger.update);
-        const raf = (t: number) => lenis.raf(t * 1000);
-        gsap.ticker.add(raf);
-        gsap.ticker.lagSmoothing(0);
-        hero();
-        scenes(wide);
-        entrances();
-        const stop = alive();
-        return () => {
-          stop();
-          gsap.ticker.remove(raf);
-          lenis.destroy();
-        };
-      },
-    );
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      world.still = true;
+      world.intro = 1;
+    });
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      world.still = false;
+      const lenis = new Lenis({ anchors: { offset: -60 } });
+      lenis.on("scroll", ScrollTrigger.update);
+      const raf = (t: number) => lenis.raf(t * 1000);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+      hero();
+      entrances();
+      const stop = alive();
+      return () => {
+        stop();
+        gsap.ticker.remove(raf);
+        lenis.destroy();
+      };
+    });
+    mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)" }, (ctx) => {
+      const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
+      if (motion) scenes(wide);
+    });
     return () => mm.revert();
   }, []);
   return null;

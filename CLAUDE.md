@@ -15,7 +15,8 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 - **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (terminals, labels) via `next/font/google`
   (`--font-display`, `--font-geist`, `--font-geist-mono`).
 - **Key libraries**: GSAP 3 with ScrollTrigger (all page motion) and Lenis (smooth scroll), both only in
-  `src/components/Motion.tsx`.
+  `src/components/Motion.tsx`; three.js with @react-three/fiber and drei for the 3D hero, only in
+  `src/components/AgentWorld.tsx` (loaded in the browser after the page, via `Hero3D.tsx`).
 
 ## Commands
 
@@ -28,10 +29,11 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 One page, four sections, top to bottom. Basivo Orch is NOT on this site: no Orch section, tab, pipeline art,
 run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any back.
 
-- **Hero**: "Give Claude Code new skills." as a huge headline across the page (words drop in, the letters of
-  "new skills." tumble into place), the plugin count, CTAs to the scenes and GitHub. Below right: the install
-  terminal; the agent mascot (`Mascot.tsx`) flies in and plugs into its right edge, then the lines type. Its eyes
-  follow the cursor; the main button leans toward it.
+- **Hero** (3D, since 2026-12-10, branch motion-3d): a loader counts to 100, then a 3D world (`AgentWorld.tsx`):
+  the glossy agent (the logo mark in 3D) with the plugins orbiting it as glass blocks; it leans toward the pointer.
+  Over it: "Give Claude Code new skills." (words drop in, letters tumble), the plugin count, CTAs. The hero is tall
+  and sticky; scrolling stops the orbit, flies the agent to the qa block and plugs it in. GSAP and the 3D scene share
+  state through `src/world.ts`. Then an install band with the terminal.
 - **Plugins**: "Watch each plugin work": one pinned scene per plugin, scrubbed by the scroll on wide screens and
   played once on narrow ones. Left: name, hook, prompt chip, three captions; right: a flat drawing in which the agent
   plugs into a window and does the job in three beats, smiling at the end. A rail on the left lists the plugins and
@@ -87,8 +89,9 @@ Every change is complete only when:
 
 ## Performance Budget
 
-- Client JS only in `src/components/ThemeToggle.tsx` and `src/components/Motion.tsx` (renders nothing). GSAP +
-  ScrollTrigger + Lenis is the only animation stack (about 45 KB gzipped); do not add another. Animate transforms and
+- Client JS only in `ThemeToggle.tsx`, `Motion.tsx` (renders nothing) and the 3D hero (`Hero3D.tsx`,
+  `AgentWorld.tsx`). GSAP + ScrollTrigger + Lenis (about 45 KB gzipped) and the 3D chunk (about 300 KB gzipped,
+  lazy) are the only animation stack; do not add another. Animate transforms and
   opacity only.
 - No dependency added without checking its size first.
 

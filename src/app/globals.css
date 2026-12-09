@@ -111,26 +111,37 @@ img { display: block; max-width: 100%; height: auto; }
 .link:hover { text-decoration-color: var(--accent); color: var(--accent); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 32px; }
 
-/* ---------- hero: a big headline over the line, the agent plugging into the install terminal ---------- */
-.hero {
-  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-areas: "h h" "c s";
-  gap: clamp(28px, 4vw, 48px) clamp(32px, 5vw, 72px); align-items: center;
-  min-height: calc(100dvh - 60px); padding-block: clamp(32px, 5vw, 64px);
-}
-h1 { grid-area: h; font: 800 clamp(52px, 10.4vw, 150px)/.92 var(--display); letter-spacing: -.035em; }
+/* ---------- hero: the 3D world (AgentWorld.tsx) with the headline over it ---------- */
+.hero-frame { display: grid; height: calc(100dvh - 60px); min-height: 560px; overflow: hidden; }
+.hero-frame > * { grid-area: 1 / 1; }
+.hero-text { position: relative; z-index: 1; align-self: start; width: 100%; padding-top: clamp(24px, 6vh, 72px); pointer-events: none; }
+.hero-text a { pointer-events: auto; }
+h1 { font: 800 clamp(50px, 8.6vw, 128px)/.92 var(--display); letter-spacing: -.035em; }
 h1 .l1, h1 .l2 { display: block; }
 h1 .l2 { color: var(--accent); }
 h1 .w, h1 .ch { display: inline-block; }
-.hero-copy { grid-area: c; }
-.lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
-.plug-scene { grid-area: s; position: relative; padding-right: clamp(64px, 11vw, 150px); }
+.hero-copy { margin-top: 28px; max-width: 30rem; }
+.lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-2); }
+.plugged {
+  position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 7vh; padding: 12px 22px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-size: 16px; visibility: hidden;
+}
+.plugged b { color: var(--term-ok); }
 .mascot { display: block; color: var(--ink); overflow: visible; }
 .mascot .joy { opacity: 0; }
-.hero-mascot { position: absolute; top: 50%; right: -6px; width: clamp(84px, 12vw, 176px); translate: 0 -50%; } /* prongs tucked behind the terminal edge */
-.socket {
-  position: absolute; z-index: 2; top: 50%; right: calc(clamp(64px, 11vw, 150px) - 6px); width: 12px; height: 72px; translate: 0 -50%;
-  border-radius: 6px; background: #e8743f; box-shadow: 0 0 0 8px rgba(232, 116, 63, .2); visibility: hidden;
+@media (max-aspect-ratio: 1/1) {
+  .hero-text { align-self: end; padding: 0 var(--pad) 36px; }
+  .hero-copy { margin-top: 18px; }
 }
+
+/* the page loader: a counter, only when motion is on (Motion.tsx counts it up and lifts it) */
+.loader { display: none; }
+.js-motion .loader { display: grid; place-items: center; position: fixed; inset: 0; z-index: 50; background: var(--paper); }
+.loader .count { font: 800 clamp(96px, 18vw, 240px)/1 var(--display); letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* install band under the hero */
+.install { padding-top: clamp(56px, 7vw, 96px); }
+.install .term { margin-top: 28px; max-width: 900px; }
 
 /* the terminal: a dark rounded plate */
 .term { position: relative; z-index: 1; background: var(--term); color: var(--term-text); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); overflow: hidden; }
@@ -319,7 +330,6 @@ html:not(.js-motion) .art .agent .joy { opacity: 1; }
 .foot a:hover { color: var(--accent); }
 
 @media (max-width: 980px) {
-  .hero { grid-template-columns: 1fr; grid-template-areas: "h" "c" "s"; min-height: 0; }
   .about { grid-template-columns: 1fr; }
   .scenes { grid-template-columns: 1fr; }
   .rail { display: none; }
@@ -341,8 +351,9 @@ html:not(.js-motion) .art .agent .joy { opacity: 1; }
    screens each scene is tall: its frame sticks while the scroll
    plays it. The lenis rules are the smooth-scroll library's own.
    ============================================================ */
-.js-motion .hero .w, .js-motion .hero .ch, .js-motion .hero-copy > *, .js-motion .hero .term,
-.js-motion .hero-mascot, .js-motion .hero .term .ln { visibility: hidden; }
+.js-motion .hero .w, .js-motion .hero .ch, .js-motion .hero-copy > * { visibility: hidden; }
+.js-motion .hero { height: 260vh; }
+.js-motion .hero-frame { position: sticky; top: 60px; }
 @media (min-width: 900px) {
   .js-motion .scene { height: 240vh; }
   .js-motion .scene-frame { position: sticky; top: 60px; height: calc(100dvh - 60px); padding: 24px 0; }
