@@ -12,8 +12,8 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4 is installed, but the page is styled by the hand-written CSS in `src/app/globals.css`,
   the same editorial design as portfolio.basivo.in (repo MD-Portfolio, `index.css`). Tokens are exposed to Tailwind via `@theme`.
-- **Fonts**: Fraunces (headlines), Inter (text) and IBM Plex Mono (labels) via `next/font/google`
-  (`--font-fraunces`, `--font-inter`, `--font-plex-mono`), the same type as the portfolio.
+- **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (terminals, labels) via `next/font/google`
+  (`--font-display`, `--font-geist`, `--font-geist-mono`).
 - **Key libraries**: none beyond the scaffold.
 
 ## Commands
@@ -27,9 +27,12 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
 One page, four sections, top to bottom. Basivo Orch is NOT on this site: no Orch section, tab, pipeline art,
 run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any back.
 
-- **Hero**: "Open-source tools for AI engineers.", CTAs to the plugins and GitHub.
-- **Plugins**: section title with a Marketplace link, a one-line intro, the plugins as printed rows in two columns,
-  then the tools the same way. The install command lives only in the hero terminal. Both lists are
+- **Hero**: "Give Claude Code new skills.", the plugin count, CTAs to the demos and GitHub. Right: the install
+  terminal with the agent mascot (`Mascot.tsx`) racing in and plugging into its right edge.
+- **Plugins**: "Watch each plugin work": one demo chapter per plugin (name, hook, a terminal replay of the prompt,
+  steps and result that plays when scrolled into view, Replay button), with a sticky index on the left. Demo scripts
+  live in `src/demos.ts`, written from each plugin's README; a plugin without a script shows as a plain row. Then the
+  tools as pills. The install command lives only in the hero terminal. Both lists are
   read from GitHub in `src/catalog.ts`, never typed in: plugins from `basivo-plugins/.claude-plugin/marketplace.json`,
   tools from public repos tagged with the topic `basivo-tool`. Refreshed hourly. To list a tool, add the topic to its
   repo; a private repo is never listed.
@@ -37,10 +40,12 @@ run receipt, $0.09 proof, outputs gallery or Orch demo media. Do not add any bac
   No email unless asked.
 - **Closing**: "Install one plugin and try it." CTA to the plugin marketplace, then the footer.
 
-Look & feel (since 2026-12-09, matching portfolio.basivo.in): a printed magazine. Warm paper `#f3efe6`, ink
-`#1d1b18`, rust `#9a3b1e` as the only accent (`#d0693f` in dark), light Fraunces headlines, mono uppercase labels,
-sections separated by ink rules and a double rule. Square buttons, no cards, no gradient, no glow, no scroll
-animation (only hover colour changes and the hero terminal typing in).
+Look & feel (since 2026-12-10, the motion edition): warm paper `#f3efe6`, ink `#1d1b18`, rust `#9a3b1e` as the
+only accent (`#d0693f` in dark), matching the new logo: bold Bricolage Grotesque headlines, soft rounded panels
+(`--radius` 20px), pill buttons and chips, dark rounded terminals. Motion is motivated and CSS-first: the hero
+mascot plugs in, the install lines type, each demo plays on scroll (`DemoPlayer.tsx` sets `data-play` via
+IntersectionObserver), scroll-driven entrances use `animation-timeline: view()`. Everything stops under
+`prefers-reduced-motion`; without JS the demos show finished (`@media (scripting: enabled)`).
 
 The theme starts from the device setting (prefers-color-scheme), set before paint by the script in `layout.tsx`, which
 always writes `data-theme` on `<html>`. A sun/moon switch in the top bar (`src/components/ThemeToggle.tsx`) flips it;
@@ -51,8 +56,8 @@ so both themes get them.
 
 ## Reference UI — LAW
 
-The reference is now portfolio.basivo.in (repo MD-Portfolio: `index.css`, `App.tsx`): match its visual language,
-layout, colours, spacing and typography. `design-refs/` holds the old violet design and is history only. Design tokens live in `:root` and `@theme` in `src/app/globals.css`; style through those, not
+Since 2026-12-10 the site no longer mirrors portfolio.basivo.in: the reference is the logo kit in
+`design-refs/logo/final/` and the current `globals.css`. `design-refs/` otherwise holds older designs, history only. Design tokens live in `:root` and `@theme` in `src/app/globals.css`; style through those, not
 ad-hoc values. Anything the reference does not show must follow its visual language and be flagged as an
 extrapolation.
 
@@ -76,7 +81,8 @@ Every change is complete only when:
 
 ## Performance Budget
 
-- No client JS except `src/components/ThemeToggle.tsx`. Keep it that way unless a feature needs more.
+- Client JS only in `src/components/ThemeToggle.tsx` and `src/components/DemoPlayer.tsx` (renders nothing, observers
+  only). No animation library: motion is CSS. Keep it that way unless a feature needs more.
 - No dependency added without checking its size first.
 
 ## Conventions
