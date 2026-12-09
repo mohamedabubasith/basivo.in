@@ -11,7 +11,7 @@ the Claude Code plugins, and the developer tools. Visitors are developers arrivi
   public marketing site: pre-rendered HTML for SEO and link previews, and room for more pages (blog, docs).
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4 is installed, but the page is styled by the hand-written CSS in `src/app/globals.css`,
-  the same editorial design as portfolio.basivo.in (repo MD-Portfolio, `index.css`). Tokens are exposed to Tailwind via `@theme`.
+  the motion edition described under Look & feel. Tokens are exposed to Tailwind via `@theme`.
 - **Fonts**: Bricolage Grotesque (headlines), Geist (text) and Geist Mono (terminals, labels) via `next/font/google`
   (`--font-display`, `--font-geist`, `--font-geist-mono`).
 - **Key libraries**: none beyond the scaffold.
