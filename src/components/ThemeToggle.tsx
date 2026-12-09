@@ -6,7 +6,7 @@
 export default function ThemeToggle() {
   function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const root = document.documentElement;
-    const next = root.dataset.theme === "light" ? "dark" : "light";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     const apply = () => {
       root.dataset.theme = next;
       try {

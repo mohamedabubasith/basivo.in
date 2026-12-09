@@ -5,29 +5,30 @@ import ThemeToggle from "./ThemeToggle";
 
 export default function Hero() {
   return (
-    <header className="hero">
-      <nav aria-label="Main">
-        <div className="wrap">
-          <Brand />
-          <ul>
-            {nav.map((n) => (
-              <li key={n.label}><a href={n.href}>{n.label}</a></li>
-            ))}
-          </ul>
-          <ThemeToggle />
+    <>
+      <header className="top">
+        <Brand />
+        <nav aria-label="Main">
+          {nav.map((n) => (
+            <a key={n.label} href={n.href}>{n.label}</a>
+          ))}
+        </nav>
+        <ThemeToggle />
+      </header>
+      <section className="wrap">
+        <div className="mast">
+          <div>
+            <span className="kicker">Basivo · Open source</span>
+            <h1>Open-source tools for <em>AI engineers</em>.</h1>
+            <p className="lede">Claude Code plugins and developer tools, built in the open and running on your own machine.</p>
+            <div className="actions">
+              <a className="btn" href="#plugins">Claude Code plugins</a>
+              <a className="link" href={links.github}>GitHub</a>
+            </div>
+          </div>
+          <Terminal />
         </div>
-      </nav>
-      <div className="wrap hero-grid">
-        <div className="hero-copy">
-        <h1>Open-source tools for AI engineers.</h1>
-        <p>Claude Code plugins and developer tools, built in the open and running on your own machine.</p>
-        <div className="cta">
-          <a className="btn btn-primary" href="#plugins">Claude Code plugins</a>
-          <a className="btn btn-ghost" href={links.github}>GitHub</a>
-        </div>
-        </div>
-        <Terminal />
-      </div>
-    </header>
+      </section>
+    </>
   );
 }
